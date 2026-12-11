@@ -3,18 +3,17 @@
 <head>
   <meta charset="utf-8">
   <title>Terminy – Zapisy na Konsultacje</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a href="index.html">Prowadzący</a> | <a href="terminy.html">Terminy</a>
-
+    <nav><a href="index.html">Prowadzący</a> <a href="terminy.html">Terminy</a></nav>
   <h1>Terminy konsultacji</h1>
-  <table border="1" cellpadding="6">
+  <table>
     <thead>
       <tr><th>Prowadzący</th><th>Dzień</th><th>Godzina</th><th>Sala</th></tr>
     </thead>
     <tbody id="terminy"></tbody>
   </table>
-
   <script>
     fetch('/api/terminy')
       .then(odpowiedz => odpowiedz.json())
