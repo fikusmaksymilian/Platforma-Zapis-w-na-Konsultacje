@@ -6,23 +6,65 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav><a href="index.html">Prowadzący</a> <a href="terminy.html">Terminy</a></nav>
+  <nav><a href="index.html">Prowadzący</a> <a href="terminy.html">Terminy</a></nav>
+
   <h1>Terminy konsultacji</h1>
   <table>
     <thead>
-      <tr><th>Prowadzący</th><th>Dzień</th><th>Godzina</th><th>Sala</th></tr>
+      <tr><th>ID</th><th>Prowadzący</th><th>Dzień</th><th>Godzina</th><th>Sala</th><th>Status</th></tr>
     </thead>
     <tbody id="terminy"></tbody>
   </table>
+
+  <h3>Zapisz się na konsultacje</h3>
+  <input id="terminId" type="number" placeholder="ID terminu">
+  <input id="studentImie" placeholder="Imię studenta">
+  <input id="studentNazwisko" placeholder="Nazwisko studenta">
+  <input id="nrIndeksu" placeholder="Nr indeksu">
+  <button onclick="zapisz()">Zapisz</button>
+  <p id="wynik"></p>
+
   <script>
-    fetch('/api/terminy')
-      .then(odpowiedz => odpowiedz.json())
-      .then(dane => {
-        document.getElementById('terminy').innerHTML = dane
-          .map(t => '<tr><td>' + t.imie + ' ' + t.nazwisko + '</td><td>' + t.dzien +
-                    '</td><td>' + t.godzina + '</td><td>' + t.sala + '</td></tr>')
-          .join('');
-      });
+    // pobiera terminy razem z prowadzącym (JOIN w backendzie) i wpisuje do tabeli
+    function wczytaj() {
+      fetch('/api/terminy')
+        .then(odpowiedz => odpowiedz.json())
+        .then(dane => {
+          document.getElementById('terminy').innerHTML = dane
+            .map(t => {
+              const status = t.nr_indeksu
+                ? 'ZAJĘTY (' + t.student_imie + ' ' + t.student_nazwisko + ', nr ' + t.nr_indeksu + ')'
+                : 'WOLNY';
+              return '<tr><td>' + t.id + '</td><td>' + t.imie + ' ' + t.nazwisko + '</td><td>' + t.dzien +
+                     '</td><td>' + t.godzina + '</td><td>' + t.sala + '</td><td>' + status + '</td></tr>';
+            })
+            .join('');
+        });
+    }
+
+    // zapisuje studenta na wybrany termin
+    function zapisz() {
+      fetch('/api/terminy/' + terminId.value + '/zapisz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_imie: studentImie.value,
+          student_nazwisko: studentNazwisko.value,
+          nr_indeksu: nrIndeksu.value
+        })
+      })
+        .then(odpowiedz => odpowiedz.json())
+        .then(dane => {
+          if (dane.blad) {
+            wynik.textContent = 'Błąd: ' + dane.blad;
+          } else {
+            wynik.textContent = 'Zapisano na termin [ID: ' + dane.id + '] (' + dane.student_imie + ' ' + dane.student_nazwisko + ')';
+            wczytaj();
+          }
+        });
+    }
+
+    wczytaj();
   </script>
 </body>
 </html>

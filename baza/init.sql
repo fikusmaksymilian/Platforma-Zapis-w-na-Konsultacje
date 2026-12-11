@@ -9,7 +9,10 @@ CREATE TABLE terminy (
     prowadzacy_id INTEGER REFERENCES prowadzacy(id) ON DELETE CASCADE,
     dzien         VARCHAR(20),
     godzina       VARCHAR(10),
-    sala          VARCHAR(20)
+    sala          VARCHAR(20),
+    student_imie  VARCHAR(20),
+    student_nazwisko VARCHAR(20),
+    nr_indeksu    VARCHAR(20)
 );
 
 INSERT INTO prowadzacy (imie, nazwisko) VALUES ('Valeryi', 'Chodemczuk');

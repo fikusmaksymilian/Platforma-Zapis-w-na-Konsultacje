@@ -52,10 +52,27 @@ app.delete('/api/prowadzacy/:id', async (req, res) =>{
 
 app.get('/api/terminy', async (req, res) => {
   const wynik = await pool.query(
-    'SELECT t.id, p.imie, p.nazwisko, t.dzien, t.godzina, t.sala ' +
+    'SELECT t.id, p.imie, p.nazwisko, t.dzien, t.godzina, t.sala, ' +
+    't.student_imie, t.student_nazwisko, t.nr_indeksu ' +
     'FROM terminy t JOIN prowadzacy p ON p.id = t.prowadzacy_id ORDER BY t.id'
   );
   res.json(wynik.rows);
+});
+
+app.post('/api/terminy/:id/zapisz', async (req, res) => {
+  const dane = req.body || {};
+  if (!dane.student_imie || !dane.student_nazwisko || !dane.nr_indeksu) {
+    return res.status(400).json({ blad: 'Podaj imie, nazwisko i nr indeksu' });
+  }
+  const wynik = await pool.query(
+    'UPDATE terminy SET student_imie = $1, student_nazwisko = $2, nr_indeksu = $3 ' +
+    'WHERE id = $4 AND nr_indeksu IS NULL RETURNING *',
+    [dane.student_imie, dane.student_nazwisko, dane.nr_indeksu, req.params.id]
+  );
+  if (wynik.rows.length === 0) {
+    return res.status(400).json({ blad: 'Termin nie istnieje lub jest juz zajety' });
+  }
+  res.json(wynik.rows[0]);
 });
 
 app.listen(process.env.PORT, () => console.log('Backend dziala na porcie ' + process.env.PORT));
