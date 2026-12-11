@@ -7,6 +7,14 @@ Jest to projekt zaliczeniowy z przedsmiotu Metody Wirtualizacji, a zarazem aplik
 - Maksymilian Fikus
 - Marek Giernacki
 
+#Uruchomienie
+
+cp .env.example .env
+docker compose up -d --build
+
+- Frontend: http://localhost:8081
+- Backend (API): http://localhost:3000
+
 #Wykorzystanie narzędzi AI
 
 #ETAP 2:
@@ -96,3 +104,7 @@ Baza nie ma opublikowanego portu backend łączy się z nią przez sieć compose
 Tabele:
 prowadzacy (id, imie, nazwisko)
 terminy (id, prowadzacy_id -> prowadzacy.id, dzien, godzina, sala) jeden prowadzący ma wiele terminów
+
+docker compose exec baza psql -U konsultacje -d konsultacje
+SELECT * FROM prowadzacy;
+INSERT INTO terminy (prowadzacy_id, dzien, godzina, sala) VALUES (2, 'Piątek', '09:30', 'C-12');
