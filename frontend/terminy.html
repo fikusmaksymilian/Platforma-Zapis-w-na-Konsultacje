@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Terminy – Zapisy na Konsultacje</title>
+</head>
+<body>
+  <a href="index.html">Prowadzący</a> | <a href="terminy.html">Terminy</a>
+
+  <h1>Terminy konsultacji</h1>
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr><th>Prowadzący</th><th>Dzień</th><th>Godzina</th><th>Sala</th></tr>
+    </thead>
+    <tbody id="terminy"></tbody>
+  </table>
+
+  <script>
+    fetch('/api/terminy')
+      .then(odpowiedz => odpowiedz.json())
+      .then(dane => {
+        document.getElementById('terminy').innerHTML = dane
+          .map(t => '<tr><td>' + t.imie + ' ' + t.nazwisko + '</td><td>' + t.dzien +
+                    '</td><td>' + t.godzina + '</td><td>' + t.sala + '</td></tr>')
+          .join('');
+      });
+  </script>
+</body>
+</html>

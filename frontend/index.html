@@ -2,43 +2,31 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8">
-  <title>Zapisy na Konsultacje</title>
+  <title>Prowadzący – Zapisy na Konsultacje</title>
 </head>
 <body>
-  <h1>Zapisy na Konsultacje</h1>
-  <h2>Prowadzący:</h2>
-  <p id="prowadzacy">Ładowanie...</p>
-  <h2>Terminy konsultacji:</h2>
-  <ul id="terminy"></ul>
-
-
+  <a href="index.html">Prowadzący</a> | <a href="terminy.html">Terminy</a>
+  <h1>Prowadzący</h1>
+  <ul id="prowadzacy"></ul>
   <h3>Dodaj prowadzącego</h3>
   <input id="imie" placeholder="Imię">
   <input id="nazwisko" placeholder="Nazwisko">
   <button onclick="dodaj()">Dodaj</button>
-
   <h3>Szukaj / Usuń po ID</h3>
   <input id="podaneId" type="number" placeholder="ID">
   <button onclick="szukaj()">Szukaj</button>
   <button onclick="usun()">Usuń</button>
   <p id="wynik"></p>
-
-
   <script>
-    fetch('/api/prowadzacy')
-      .then(odpowiedz => odpowiedz.json())
-      .then(dane => {
-        document.getElementById('prowadzacy').textContent =
-          dane.map(p=>p.imie + ' ' + p.nazwisko).join(', ');
-      });
-    fetch('/api/terminy')
-      .then(odpowiedz => odpowiedz.json())
-      .then(dane => {
-        document.getElementById('terminy').innerHTML = dane
-          .map(t => '<li>' + t.imie + ' ' + t.nazwisko + ' – ' + t.dzien + ' ' + t.godzina + ', sala ' + t.sala + '</li>')
-          .join('');
-      });
-
+    function wczytaj() {
+      fetch('/api/prowadzacy')
+        .then(odpowiedz => odpowiedz.json())
+        .then(dane => {
+          document.getElementById('prowadzacy').innerHTML = dane
+            .map(p => '<li>[' + p.id + '] ' + p.imie + ' ' + p.nazwisko + '</li>')
+            .join('');
+        });
+    }
     function dodaj() {
       fetch('/api/prowadzacy', {
         method: 'POST',
@@ -47,27 +35,38 @@
       })
         .then(odpowiedz => odpowiedz.json())
         .then(dane => {
-          wynik.textContent = `Dodano: [${dane.id}] ${dane.imie} ${dane.nazwisko}`;
+          if (dane.blad) {
+            wynik.textContent = 'Błąd: ' + dane.blad;
+          } else {
+            wynik.textContent = 'Dodano: [' + dane.id + '] ' + dane.imie + ' ' + dane.nazwisko;
+            wczytaj();
+          }
         });
     }
-
     function szukaj() {
       fetch('/api/prowadzacy/' + podaneId.value)
         .then(odpowiedz => odpowiedz.json())
         .then(dane => {
-          wynik.textContent = `Znaleziono: [${dane.id}] ${dane.imie} ${dane.nazwisko}`;
+          if (dane.blad) {
+            wynik.textContent = 'Błąd: ' + dane.blad;
+          } else {
+            wynik.textContent = 'Znaleziono: [' + dane.id + '] ' + dane.imie + ' ' + dane.nazwisko;
+          }
         });
     }
-
     function usun() {
       fetch('/api/prowadzacy/' + podaneId.value, { method: 'DELETE' })
         .then(odpowiedz => odpowiedz.json())
         .then(dane => {
-          wynik.textContent = `Usunięto: [${dane.usunieto.id}] ${dane.usunieto.imie} ${dane.usunieto.nazwisko}`;
+          if (dane.blad) {
+            wynik.textContent = 'Błąd: ' + dane.blad;
+          } else {
+            wynik.textContent = 'Usunięto: [' + dane.usunieto.id + '] ' + dane.usunieto.imie + ' ' + dane.usunieto.nazwisko;
+            wczytaj();
+          }
         });
     }
-
-
+    wczytaj();
   </script>
 </body>
 </html>
